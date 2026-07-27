@@ -1,72 +1,126 @@
 from flask import Flask, render_template, request, jsonify
-import random
+import secrets
 import string
+import unicodedata
 
 app = Flask(__name__)
 
-def generate_password_from_word(word):
+MIN_PASSWORD_LENGTH = 12
+MAX_KEYWORD_WORDS = 3
+MAX_KEYWORD_CHARS = 14
+PASSWORDS_TO_GENERATE = 3
+
+SYMBOLS = "!@#$%&*?-_"
+SECURE_RANDOM = secrets.SystemRandom()
+
+
+def normalize_keyword(text):
+    """Limpia espacios repetidos y deja la frase lista para validar."""
+    return " ".join(text.strip().split())
+
+
+def remove_accents(text):
+    """Convierte letras con acento a una forma compatible con contraseñas ASCII."""
+    normalized = unicodedata.normalize("NFKD", text)
+    return "".join(char for char in normalized if not unicodedata.combining(char))
+
+
+def validate_generation_data(keyword, length):
+    if not keyword:
+        return "Por favor ingresa una palabra clave."
+
+    words = keyword.split()
+    if len(words) > MAX_KEYWORD_WORDS:
+        return "La palabra clave no puede tener más de 3 palabras."
+
+    if len(keyword) > MAX_KEYWORD_CHARS:
+        return "La palabra clave no puede superar los 14 caracteres."
+
+    try:
+        length = int(length)
+    except (TypeError, ValueError):
+        return "Ingresa una longitud válida para la contraseña."
+
+    if length < MIN_PASSWORD_LENGTH:
+        return "La contraseña debe tener al menos 12 caracteres."
+
+    return None
+
+
+def transform_keyword(keyword):
     leet = {
-        'a': '@', 'e': '3', 'i': '!', 'o': '0',
-        's': '$', 'l': '1', 't': '7', 'u': 'u'
+        "a": "@", "e": "3", "i": "!", "o": "0",
+        "s": "$", "l": "1", "t": "7", "u": "µ"
     }
 
+    clean_keyword = remove_accents(keyword).replace(" ", "").lower()
     transformed = []
-    for i, char in enumerate(word.lower()):
-        if char in leet and random.random() > 0.45:
-            transformed.append(leet[char])
-        elif random.random() > 0.5:
-            transformed.append(char.upper())
-        else:
+
+    for char in clean_keyword:
+        if char.isalpha():
+            options = [char, char.upper()]
+            if char in leet:
+                options.append(leet[char])
+            transformed.append(secrets.choice(options))
+        elif char.isdigit():
             transformed.append(char)
 
-    symbols = '!@#$%^&*'
-    digits  = string.digits
+    return transformed
 
-    # Garantizar variedad mínima
-    extras = [
-        random.choice(string.ascii_uppercase),
-        random.choice(string.ascii_lowercase),
-        random.choice(digits),
-        random.choice(symbols),
-        random.choice(digits),
-        random.choice(symbols),
+
+def generate_password_from_keyword(keyword, length):
+    """Genera una contraseña segura de longitud exacta usando parte de la palabra clave."""
+    required_chars = [
+        secrets.choice(string.ascii_uppercase),
+        secrets.choice(string.ascii_lowercase),
+        secrets.choice(string.digits),
+        secrets.choice(SYMBOLS),
     ]
-    random.shuffle(extras)
 
-    # Insertar extras en posiciones aleatorias dentro de la palabra
-    base = transformed[:]
-    for ch in extras:
-        pos = random.randint(0, len(base))
-        base.insert(pos, ch)
+    keyword_chars = transform_keyword(keyword)
+    SECURE_RANDOM.shuffle(keyword_chars)
 
-    password = ''.join(base)
+    available_for_keyword = max(0, length - len(required_chars))
+    password_chars = required_chars + keyword_chars[:available_for_keyword]
 
-    # Asegurar longitud mínima de 12
-    pool = string.ascii_letters + digits + symbols
-    while len(password) < 12:
-        password += random.choice(pool)
+    pool = string.ascii_letters + string.digits + SYMBOLS
+    while len(password_chars) < length:
+        password_chars.append(secrets.choice(pool))
+
+    SECURE_RANDOM.shuffle(password_chars)
+    password = "".join(password_chars)
+
+    # Por seguridad, aunque por las reglas anteriores casi no podría pasar.
+    original = remove_accents(keyword).replace(" ", "").lower()
+    if password.lower() == original:
+        return generate_password_from_keyword(keyword, length)
 
     return password
 
 
-@app.route('/')
+@app.route("/")
 def index():
-    return render_template('index.html')
+    return render_template("index.html")
 
 
-@app.route('/generate', methods=['POST'])
+@app.route("/generate", methods=["POST"])
 def generate():
-    data = request.get_json()
-    word = data.get('word', '').strip()
+    data = request.get_json(silent=True) or {}
+    keyword = normalize_keyword(data.get("word", ""))
+    length = data.get("length", MIN_PASSWORD_LENGTH)
 
-    if not word:
-        return jsonify({'error': 'Por favor ingresa una palabra clave.'}), 400
-    if len(word) < 3:
-        return jsonify({'error': 'La palabra debe tener al menos 3 caracteres.'}), 400
+    error = validate_generation_data(keyword, length)
+    if error:
+        return jsonify({"error": error}), 400
 
-    passwords = [generate_password_from_word(word) for _ in range(3)]
-    return jsonify({'passwords': passwords})
+    length = int(length)
+    passwords = set()
+
+    while len(passwords) < PASSWORDS_TO_GENERATE:
+        passwords.add(generate_password_from_keyword(keyword, length))
+
+    return jsonify({"passwords": list(passwords)})
 
 
-if __name__ == '__main__':
+if __name__ == "__main__":
     app.run(debug=True)

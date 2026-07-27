@@ -2,314 +2,269 @@
 <html lang="es">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Generador de Contraseñas</title>
-  <style>
-    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: #f4f6f8;
-      color: #1a2e3b;
-      min-height: 100vh;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      padding: 48px 16px;
-    }
-
-    header {
-      text-align: center;
-      margin-bottom: 40px;
-    }
-
-    header h1 {
-      font-size: 1.9rem;
-      font-weight: 700;
-      color: #0d3b52;
-      letter-spacing: -0.5px;
-    }
-
-    header p {
-      margin-top: 8px;
-      color: #5a7a8a;
-      font-size: 0.95rem;
-    }
-
-    .card {
-      background: #ffffff;
-      border-radius: 16px;
-      padding: 36px 40px;
-      width: 100%;
-      max-width: 520px;
-      box-shadow: 0 4px 24px rgba(0,0,0,0.07);
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: #0d3b52;
-      margin-bottom: 8px;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-    }
-
-    .input-row {
-      display: flex;
-      gap: 10px;
-    }
-
-    input[type="text"] {
-      flex: 1;
-      padding: 12px 16px;
-      border: 1.5px solid #d0dde5;
-      border-radius: 10px;
-      font-size: 1rem;
-      color: #1a2e3b;
-      background: #f9fbfc;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-
-    input[type="text"]:focus {
-      border-color: #1b7a9e;
-      background: #fff;
-    }
-
-    button.btn-generate {
-      padding: 12px 20px;
-      background: #1b7a9e;
-      color: #fff;
-      border: none;
-      border-radius: 10px;
-      font-size: 0.95rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: background 0.2s, transform 0.1s;
-      white-space: nowrap;
-    }
-
-    button.btn-generate:hover  { background: #155f7a; }
-    button.btn-generate:active { transform: scale(0.97); }
-
-    .error {
-      margin-top: 12px;
-      color: #c0392b;
-      font-size: 0.88rem;
-    }
-
-    /* Resultados */
-    .results {
-      margin-top: 28px;
-      display: none;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .results-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #5a7a8a;
-      margin-bottom: 4px;
-    }
-
-    .pw-item {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      background: #f0f6f9;
-      border: 1.5px solid #d0dde5;
-      border-radius: 10px;
-      padding: 14px 18px;
-      gap: 12px;
-    }
-
-    .pw-text {
-      font-family: 'Courier New', monospace;
-      font-size: 1.05rem;
-      font-weight: 700;
-      color: #0d3b52;
-      letter-spacing: 0.04em;
-      word-break: break-all;
-    }
-
-    .btn-copy {
-      background: none;
-      border: 1.5px solid #1b7a9e;
-      color: #1b7a9e;
-      border-radius: 8px;
-      padding: 6px 12px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-      transition: all 0.2s;
-      white-space: nowrap;
-      flex-shrink: 0;
-    }
-
-    .btn-copy:hover       { background: #1b7a9e; color: #fff; }
-    .btn-copy.copied      { background: #2ecc71; border-color: #2ecc71; color: #fff; }
-
-    /* Requisitos */
-    .requirements {
-      margin-top: 36px;
-      border-top: 1px solid #e2eaef;
-      padding-top: 28px;
-    }
-
-    .req-title {
-      font-size: 0.8rem;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.08em;
-      color: #5a7a8a;
-      margin-bottom: 14px;
-    }
-
-    .req-list {
-      list-style: none;
-      display: flex;
-      flex-direction: column;
-      gap: 9px;
-    }
-
-    .req-list li {
-      display: flex;
-      align-items: flex-start;
-      gap: 10px;
-      font-size: 0.88rem;
-      color: #3a5568;
-      line-height: 1.45;
-    }
-
-    .req-list li::before {
-      content: '';
-      width: 7px;
-      height: 7px;
-      border-radius: 50%;
-      background: #1b7a9e;
-      flex-shrink: 0;
-      margin-top: 5px;
-    }
-
-    .req-list strong {
-      color: #0d3b52;
-    }
-
-    footer {
-      margin-top: 40px;
-      font-size: 0.78rem;
-      color: #9ab0bc;
-      text-align: center;
-    }
-  </style>
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Generador y Validador de Contraseñas</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='styles.css') }}" />
+  
 </head>
 <body>
-
   <header>
-    <h1> Generador de Contraseñas</h1>
-    <p>Crea contraseñas seguras a partir de una palabra clave</p>
+    <h1>Generador y Validador de Contraseñas</h1>
+    <p>Crea contraseñas seguras y prueba qué tan fuerte es una contraseña personal.</p>
   </header>
 
-  <div class="card">
+  <main>
+    <section class="sections">
+      <article class="card">
+        <h2>Generar contraseñas seguras</h2>
+        <p class="card-description">
+          Ingresa hasta 3 palabras y elige la longitud. El sistema generará 3 opciones con letras, números y símbolos.
+        </p>
 
-    <!-- Formulario -->
-    <label for="wordInput">Palabra clave</label>
-    <div class="input-row">
-      <input type="text" id="wordInput" placeholder="Ej: manzana" autocomplete="off" />
-      <button class="btn-generate" onclick="generate()">Generar</button>
-    </div>
-    <div class="error" id="errorMsg"></div>
+        <div class="form-group">
+          <label for="wordInput">Palabra clave o frase corta</label>
+          <input type="text" id="wordInput" placeholder="Ej: sol luna mar" autocomplete="off" maxlength="40" />
+          <span class="hint">Máximo 3 palabras y máximo 14 caracteres en total.</span>
+          <div class="counter-row" aria-live="polite">
+            <span class="counter-item" id="wordCounter">Palabras: <strong>0/3</strong></span>
+            <span class="counter-item" id="charCounter">Caracteres: <strong>0/14</strong></span>
+          </div>
+        </div>
 
-    <!-- Resultados -->
-    <div class="results" id="results">
-      <div class="results-title">Contraseñas generadas</div>
-    </div>
+        <div class="form-group">
+          <label for="lengthInput">Longitud de contraseña</label>
+          <input type="number" id="lengthInput" min="12" value="12" autocomplete="off" />
+          <span class="hint">La longitud mínima permitida es de 12 caracteres.</span>
+        </div>
 
-    <!-- Requisitos 
-    <div class="requirements">
-      <div class="req-title">Requisitos de una contraseña segura</div>
-      <ul class="req-list">
-        <li><span><strong>Longitud:</strong> 12 caracteres o más.</span></li>
-        <li><span><strong>Variedad:</strong> Mezcla de letras, números y símbolos.</span></li>
-        <li><span><strong>Evita lo obvio:</strong> Sin palabras comunes ni datos personales.</span></li>
-        <li><span><strong>Frase secreta:</strong> Usa combinaciones únicas de palabras.</span></li>
-        <li><span><strong>Cambio regular:</strong> Actualízala periódicamente.</span></li>
-        <li><span><strong>No reutilices:</strong> Una contraseña diferente por cuenta.</span></li>
-        
-      </ul>
-    </div>
-  -->
+        <button class="btn-generate" type="button" onclick="generate()">Generar</button>
+        <div class="error" id="errorMsg"></div>
 
-  </div>
-<!--
-    <footer>Las contraseñas se generan localmente · No se almacena ningún dato</footer>
+        <div class="results" id="results">
+          <div class="section-title">Contraseñas generadas</div>
+        </div>
+      </article>
 
-  -->
+      <article class="card">
+        <h2>Probar una contraseña personal</h2>
+        <p class="card-description">
+          Escribe una contraseña y revisa en tiempo real si cumple con los requisitos básicos de seguridad.
+        </p>
+
+        <div class="form-group">
+          <label for="testPasswordInput">Contraseña a probar</label>
+          <div class="password-wrapper">
+            <input type="password" id="testPasswordInput" placeholder="Escribe tu contraseña" autocomplete="off" />
+            <button class="toggle-password" type="button" id="togglePasswordBtn" aria-label="Mostrar contraseña" title="Mostrar contraseña">
+              👁️
+            </button>
+          </div>
+          <span class="hint">Presiona el ojito para mostrar u ocultar la contraseña.</span>
+        </div>
+
+        <div class="strength-box">
+          <div class="strength-header">
+            <span class="strength-label">Nivel de seguridad</span>
+            <span class="strength-value" id="strengthValue">Sin evaluar</span>
+          </div>
+          <div class="progress">
+            <div class="progress-bar" id="progressBar"></div>
+          </div>
+
+          <ul class="check-list">
+            <li id="checkLength">Mínimo 12 caracteres</li>
+            <li id="checkLower">Contiene letras minúsculas</li>
+            <li id="checkUpper">Contiene letras mayúsculas</li>
+            <li id="checkNumber">Contiene números</li>
+            <li id="checkSymbol">Contiene símbolos especiales</li>
+          </ul>
+        </div>
+
+        <div class="summary">
+          <div class="section-title">Resumen</div>
+          <ul>
+            <li><strong>Longitud:</strong> usa 12 caracteres o más.</li>
+            <li><strong>Variedad:</strong> combina mayúsculas, minúsculas, números y símbolos.</li>
+            <li><strong>Frase secreta:</strong> usa combinaciones únicas, no datos personales.</li>
+            <li><strong>No reutilices:</strong> usa una contraseña diferente para cada cuenta.</li>
+          </ul>
+        </div>
+      </article>
+    </section>
+  </main>
+
+  <footer>Las contraseñas se generan en el servidor local · No se almacena ningún dato</footer>
 
   <script>
-    const input = document.getElementById('wordInput');
-    input.addEventListener('keydown', e => { if (e.key === 'Enter') generate(); });
+    const wordInput = document.getElementById("wordInput");
+    const lengthInput = document.getElementById("lengthInput");
+    const testPasswordInput = document.getElementById("testPasswordInput");
+    const togglePasswordBtn = document.getElementById("togglePasswordBtn");
+    const wordCounter = document.getElementById("wordCounter");
+    const charCounter = document.getElementById("charCounter");
+
+    wordInput.addEventListener("input", updateKeywordCounter);
+
+    wordInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") generate();
+    });
+
+    lengthInput.addEventListener("keydown", event => {
+      if (event.key === "Enter") generate();
+    });
+
+    testPasswordInput.addEventListener("input", evaluatePassword);
+    togglePasswordBtn.addEventListener("click", togglePasswordVisibility);
+
+    updateKeywordCounter();
+
+    function normalizeKeywordText(text) {
+      return text.trim().split(/\s+/).filter(Boolean).join(" ");
+    }
+
+    function getKeywordStats() {
+      const normalized = normalizeKeywordText(wordInput.value);
+      const words = normalized.length === 0 ? 0 : normalized.split(" ").length;
+      const characters = normalized.length;
+
+      return { words, characters };
+    }
+
+    function updateKeywordCounter() {
+      const { words, characters } = getKeywordStats();
+
+      wordCounter.innerHTML = `Palabras: <strong>${words}/3</strong>`;
+      charCounter.innerHTML = `Caracteres: <strong>${characters}/14</strong>`;
+
+      wordCounter.classList.toggle("warning", words > 3);
+      charCounter.classList.toggle("warning", characters > 14);
+    }
+
+    function togglePasswordVisibility() {
+      const isHidden = testPasswordInput.type === "password";
+      testPasswordInput.type = isHidden ? "text" : "password";
+      togglePasswordBtn.textContent = isHidden ? "🙈" : "👁️";
+      togglePasswordBtn.setAttribute("aria-label", isHidden ? "Ocultar contraseña" : "Mostrar contraseña");
+      togglePasswordBtn.setAttribute("title", isHidden ? "Ocultar contraseña" : "Mostrar contraseña");
+      testPasswordInput.focus();
+    }
 
     async function generate() {
-      const word = input.value.trim();
-      document.getElementById('errorMsg').textContent = '';
-      document.getElementById('results').style.display = 'none';
+      const word = wordInput.value.trim();
+      const length = lengthInput.value;
+      const errorMsg = document.getElementById("errorMsg");
+      const results = document.getElementById("results");
 
-      const res  = await fetch('/generate', {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ word })
-      });
+      updateKeywordCounter();
+      errorMsg.textContent = "";
+      results.style.display = "none";
 
-      const data = await res.json();
+      try {
+        const response = await fetch("/generate", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ word, length })
+        });
 
-      if (!res.ok) {
-        document.getElementById('errorMsg').textContent = data.error;
-        return;
+        const data = await response.json();
+
+        if (!response.ok) {
+          errorMsg.textContent = data.error || "Ocurrió un error al generar las contraseñas.";
+          return;
+        }
+
+        renderPasswords(data.passwords);
+      } catch (error) {
+        errorMsg.textContent = "No se pudo conectar con el servidor. Verifica que Flask esté ejecutándose.";
       }
+    }
 
-      const container = document.getElementById('results');
-      // Limpiar resultados anteriores (excepto el título)
-      const title = container.querySelector('.results-title');
-      container.innerHTML = '';
+    function renderPasswords(passwords) {
+      const container = document.getElementById("results");
+      const title = container.querySelector(".section-title");
+      container.innerHTML = "";
       container.appendChild(title);
 
-      data.passwords.forEach(pw => {
-        const item = document.createElement('div');
-        item.className = 'pw-item';
+      passwords.forEach(password => {
+        const item = document.createElement("div");
+        item.className = "pw-item";
 
-        const span = document.createElement('span');
-        span.className = 'pw-text';
-        span.textContent = pw;
+        const span = document.createElement("span");
+        span.className = "pw-text";
+        span.textContent = password;
 
-        const btn = document.createElement('button');
-        btn.className = 'btn-copy';
-        btn.textContent = 'Copiar';
-        btn.onclick = () => copyPw(pw, btn);
+        const button = document.createElement("button");
+        button.className = "btn-copy";
+        button.textContent = "Copiar";
+        button.onclick = () => copyPassword(password, button);
 
         item.appendChild(span);
-        item.appendChild(btn);
+        item.appendChild(button);
         container.appendChild(item);
       });
 
-      container.style.display = 'flex';
+      container.style.display = "flex";
     }
 
-    function copyPw(text, btn) {
+    function copyPassword(text, button) {
       navigator.clipboard.writeText(text).then(() => {
-        btn.textContent = '✓ Copiado';
-        btn.classList.add('copied');
+        button.textContent = "✓ Copiado";
+        button.classList.add("copied");
+
         setTimeout(() => {
-          btn.textContent = 'Copiar';
-          btn.classList.remove('copied');
-        }, 2000);
+          button.textContent = "Copiar";
+          button.classList.remove("copied");
+        }, 1800);
       });
     }
-  </script>
 
+    function evaluatePassword() {
+      const password = testPasswordInput.value;
+      const validations = {
+        checkLength: password.length >= 12,
+        checkLower: /[a-záéíóúñ]/.test(password),
+        checkUpper: /[A-ZÁÉÍÓÚÑ]/.test(password),
+        checkNumber: /[0-9]/.test(password),
+        checkSymbol: /[^A-Za-zÁÉÍÓÚáéíóúÑñ0-9\s]/.test(password)
+      };
+
+      let score = 0;
+      Object.entries(validations).forEach(([id, isValid]) => {
+        const item = document.getElementById(id);
+        item.classList.toggle("valid", isValid);
+        if (isValid) score++;
+      });
+
+      updateStrength(score, password.length === 0);
+    }
+
+    function updateStrength(score, isEmpty) {
+      const strengthValue = document.getElementById("strengthValue");
+      const progressBar = document.getElementById("progressBar");
+      const percentage = (score / 5) * 100;
+
+      strengthValue.className = "strength-value";
+      progressBar.className = "progress-bar";
+      progressBar.style.width = `${percentage}%`;
+
+      if (isEmpty) {
+        strengthValue.textContent = "Sin evaluar";
+        progressBar.style.width = "0%";
+        return;
+      }
+
+      if (score <= 2) {
+        strengthValue.textContent = "Débil";
+      } else if (score <= 4) {
+        strengthValue.textContent = "Media";
+        strengthValue.classList.add("medium");
+        progressBar.classList.add("medium");
+      } else {
+        strengthValue.textContent = "Fuerte";
+        strengthValue.classList.add("strong");
+        progressBar.classList.add("strong");
+      }
+    }
+  </script>
 </body>
 </html>
